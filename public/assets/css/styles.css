@@ -1,0 +1,70 @@
+@import "./nav.css";
+@import "./main.css";
+
+/* SCHRIFTEN */
+
+
+@font-face {
+    font-family: 'acre-light';
+    src: url('/assets/fonts/acre/webfonts/acre_light_macroman/acre-light-webfont.woff2') format('woff2'),
+    url('/assets/fonts/acre/webfonts/acre_light_macroman/acre-light-webfont.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'acre-semibold';
+    src: url('/assets/fonts/acre/webfonts/acre_semibold_macroman/acre-semibold-webfont.woff2') format('woff2'),
+    url('/assets/fonts/acre/webfonts/acre_semibold_macroman/acre-semibold-webfont.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+
+@font-face {
+    font-family: 'hackregular';
+    src: url('/assets/fonts/hack/hack-regular-webfont.woff2') format('woff2'),
+    url('/assets/fonts/hack/hack-regular-webfont.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+
+}
+
+/* STYLES */
+html, body {
+    font-family: acre-light;
+    padding: 0;
+    margin: 0;
+}
+
+i, em {
+  color: #911a1a;
+  font-size: 1.1em;
+  padding-left:3px;
+  padding-right:3px;
+}
+
+b, strong {
+    font-family: acre-semibold;
+    font-weight: normal;
+}
+
+ul {
+    position: relative;
+    margin: 0;
+}
+
+table {
+
+}
+
+tr {
+
+}
+
+td {
+    padding: 5px;
+    border-bottom: 1px solid #c9b8a3;
+    border-right: 1px solid #c9b8a3;
+    border-radius: 3px;
+}

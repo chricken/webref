@@ -1,0 +1,94 @@
+{
+  "content": [
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "<b><code>null</code></b> ist der einzige Wert des Datentyps <code>null</code>.\nEr steht für das Fehlen eines Wertes und kann einer Variablen ausdrücklich zugewiesen werden.\n<code>null</code> ist nicht dasselbe wie <code>0</code>, eine leere Zeichenkette oder <code>false</code>."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\n$telefon = null;\nvar_dump($telefon);          // NULL\n$telefon = '12345';          // null wird durch einen Wert ersetzt"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Auf null prüfen"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Mit <code>=== null</code> wird ein vorhandener Wert streng auf <code>null</code> geprüft.\nDer strenge Vergleich berücksichtigt den Datentyp; <code>is_null()</code> prüft ebenfalls auf <code>null</code>.\nFür diese Prüfungen sollte die Variable bereits definiert sein."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\n$wert = null;\nvar_dump($wert === null);    // true\nvar_dump(is_null($wert));    // true\nvar_dump(0 === null);        // false"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Vorhanden oder null?"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "<code>isset()</code> liefert nur dann <code>true</code>, wenn eine Variable oder ein Array-Eintrag vorhanden und nicht <code>null</code> ist.\nBei Arrays unterscheidet <code>array_key_exists()</code> einen vorhandenen Schlüssel mit <code>null</code> von einem fehlenden Schlüssel.\n<code>unset()</code> entfernt eine Variable oder einen Array-Eintrag; eine Zuweisung von <code>null</code> entfernt sie dagegen nicht."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\n$daten = ['telefon' => null];\nvar_dump(isset($daten['telefon']));            // false\nvar_dump(array_key_exists('telefon', $daten)); // true\nunset($daten['telefon']);\nvar_dump(array_key_exists('telefon', $daten)); // false"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Ersatzwert mit ??"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Der <b>Null-Coalescing-Operator</b> <code>??</code> liefert den linken Wert, wenn er vorhanden und nicht <code>null</code> ist.\nAndernfalls liefert er den rechten Ersatzwert, ohne beim fehlenden Eintrag eine Warnung auszulösen.\nWerte wie <code>0</code>, <code>false</code> und <code>''</code> bleiben erhalten.\nDer Operator verändert den ursprünglichen Wert nicht."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\n$daten = ['name' => null, 'anzahl' => 0];\necho $daten['name'] ?? 'Unbekannt';  // Unbekannt\necho $daten['ort'] ?? 'Kein Ort';    // Kein Ort\necho $daten['anzahl'] ?? 10;         // 0"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "null als erlaubter Typ"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Ein Fragezeichen vor einer Typangabe erlaubt zusätzlich <code>null</code>.\nSo kann eine Funktion mit <code>?string</code> entweder eine Zeichenkette oder <code>null</code> annehmen oder zurückgeben."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\nfunction begruessung(?string $name): string {\n    return 'Hallo ' . ($name ?? 'Gast');\n}\necho begruessung(null);      // Hallo Gast"
+    },
+    {
+      "type": "hint",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "<code>null</code> hat keine eigenen Bearbeitungsmethoden.\nStattdessen den Wert prüfen, einen Ersatzwert wählen oder die Variable mit einem anderen Wert belegen."
+    }
+  ]
+}

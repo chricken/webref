@@ -1,0 +1,94 @@
+{
+  "content": [
+    {
+      "type": "paragraph",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "Ein <b>boolescher Wert</b> (<code>bool</code>) beschreibt einen Wahrheitswert: <code>true</code> bedeutet wahr, <code>false</code> bedeutet falsch.\nSolche Werte werden zum Beispiel für Entscheidungen und Einstellungen verwendet.\nSie werden ohne Anführungszeichen geschrieben; mit Anführungszeichen wäre es eine Zeichenkette."
+    },
+    {
+      "type": "code",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "$angemeldet = true;\n$gesperrt = false;\n\nvar_dump($angemeldet); // bool(true)"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "Vergleiche und Bedingungen"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "Ein Vergleich liefert einen booleschen Wert.\nZum Beispiel prüft <code>&gt;=</code>, ob die Zahl links größer oder gleich der Zahl rechts ist.\n<code>if</code> führt seinen Block aus, wenn die Bedingung wahr ist.\nDas Ausrufezeichen <code>!</code> kehrt einen Wahrheitswert um."
+    },
+    {
+      "type": "code",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "$alter = 20;\n$volljaehrig = $alter >= 18; // true\n\nif ($volljaehrig) {\n    echo 'Zutritt erlaubt';\n}\n\nvar_dump(!$volljaehrig); // bool(false)"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "Bedingungen verknüpfen"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "Mit <code>and</code> müssen beide Bedingungen wahr sein.\nMit <code>||</code> genügt es, wenn mindestens eine Bedingung wahr ist.\nKlammern helfen dabei, die gewünschte Reihenfolge eindeutig zu machen."
+    },
+    {
+      "type": "code",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "$angemeldet = true;\n$gesperrt = false;\n\nif ($angemeldet and !$gesperrt) {\n    echo 'Zutritt erlaubt';\n}\nvar_dump($gesperrt || !$angemeldet); // bool(false)"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "In bool umwandeln"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "Mit <code>(bool)</code> wird ein Wert ausdrücklich in <code>bool</code> umgewandelt.\nAuch eine Bedingung wie <code>if ($wert)</code> wertet ihren Inhalt als Wahrheitswert aus.\n\nAls <code>false</code> gelten unter anderem <code>0</code>, <code>0.0</code>, <code>\"\"</code>, <code>\"0\"</code>, ein leeres Array und <code>null</code>.\nAndere Zahlen und nicht leere Strings außer <code>\"0\"</code> gelten als <code>true</code>."
+    },
+    {
+      "type": "code",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "var_dump((bool) 0);       // bool(false)\nvar_dump((bool) '0');     // bool(false)\nvar_dump((bool) 'false'); // bool(true)\nvar_dump((bool) '0.00');  // bool(true)"
+    },
+    {
+      "type": "hint",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "Der Text <code>\"false\"</code> wird durch <code>(bool)</code> nicht als das Wort „falsch“ verstanden.\nBei Eingaben mit bestimmten erlaubten Textwerten diese deshalb gezielt prüfen statt sich auf die automatische Umwandlung zu verlassen."
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "Typ und Texteingaben prüfen"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "<code>is_bool()</code> prüft, ob ein Wert tatsächlich den Typ <code>bool</code> hat.\n<code>filter_var()</code> kann mit <code>FILTER_VALIDATE_BOOLEAN</code> bestimmte Texte wie <code>\"true\"</code>, <code>\"false\"</code>, <code>\"yes\"</code> und <code>\"no\"</code> auswerten.\nMit <code>FILTER_NULL_ON_FAILURE</code> ergibt ein nicht erkannter Wert <code>null</code> statt <code>false</code>."
+    },
+    {
+      "type": "code",
+      "crDate": 1793800000000,
+      "chDate": 1793800000000,
+      "text": "var_dump(is_bool(false)); // bool(true)\nvar_dump(is_bool('false')); // bool(false)\n\n$wert = filter_var('false', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);\nvar_dump($wert); // bool(false)\nvar_dump(filter_var('unbekannt', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)); // NULL"
+    }
+  ]
+}

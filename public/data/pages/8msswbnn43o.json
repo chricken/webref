@@ -1,0 +1,1 @@
+{"content":[{"type":"paragraph","crDate":1795771561642,"chDate":1795772093621,"text":"Ein Rückgrat von PHP ist der Umgang mit Datenbanken.\nSchließlich muss PHP ständig mit Datenbanken kommunizieren, um Daten verfügbar zu machen.\n\nDabei kann mit fast allen existierenden Datenbanken kommuniziert werden.\nMal über *PDO*, mal über eine *Extension*, mal über *CURL*."}]}

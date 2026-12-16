@@ -1,0 +1,1 @@
+{"content":[{"type":"paragraph","crDate":1794834997893,"chDate":1794835767535,"text":"Um mit der POST-Methode zu arbeiten, wird im Wesentlichen zwischen zwei Möglichkeiten unterschieden:\n- Übertragung der Daten per *Formular*\n- Übertragung der Daten per *Ajax* (üblicherweise als JSON)"}]}

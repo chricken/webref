@@ -1,0 +1,52 @@
+{
+  "content": [
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Eine <b>Ressource</b> (<code>resource</code>) ist ein spezieller PHP-Wert, der auf ein externes oder von PHP verwaltetes Betriebsmittel verweist.\nEin Beispiel ist ein geöffneter <b>Stream</b>, über den Daten gelesen oder geschrieben werden.\nEine Ressource wird normalerweise von einer passenden Funktion erzeugt und an weitere Funktionen übergeben.\nSie enthält nicht einfach den gesamten Inhalt einer Datei."
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Stream öffnen und verwenden"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "<code>fopen()</code> öffnet hier mit <code>php://temp</code> einen temporären Stream zum Lesen und Schreiben.\n<code>w+</code> bezeichnet den Modus zum Schreiben und Lesen.\nBei einem Fehler liefert <code>fopen()</code> <code>false</code>; das Ergebnis wird vor der Verwendung geprüft.\n<code>fwrite()</code> schreibt, <code>rewind()</code> setzt die Position zurück und <code>stream_get_contents()</code> liest den Inhalt.\n<code>fclose()</code> schließt den Stream anschließend."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\n$stream = fopen('php://temp', 'w+');\nif ($stream === false) {\n    exit('Stream konnte nicht geöffnet werden.');\n}\nfwrite($stream, 'Hallo');\nrewind($stream);\necho stream_get_contents($stream); // Hallo\nfclose($stream);"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Ressource und Art prüfen"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "<code>is_resource()</code> prüft, ob ein Wert eine gültige Ressource ist.\n<code>get_resource_type()</code> nennt bei einer Ressource ihre Art, etwa <code>stream</code>.\nNach dem Schließen liefert <code>is_resource()</code> für diese Ressource <code>false</code>."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\n$stream = fopen('php://temp', 'w+');\nif ($stream === false) {\n    exit('Stream konnte nicht geöffnet werden.');\n}\nvar_dump(is_resource($stream));       // true\necho get_resource_type($stream);      // stream\nfclose($stream);\nvar_dump(is_resource($stream));       // false"
+    },
+    {
+      "type": "hint",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Ressourcen haben keine allgemeinen Bearbeitungsmethoden wie Objekte.\nWelche Funktionen zum Lesen, Schreiben oder Schließen passen, hängt von der jeweiligen Art der Ressource ab.\nNicht jede externe Verbindung ist eine Ressource: Manche PHP-Funktionen liefern stattdessen Objekte.\nAuch Schreib- und Leseoperationen können fehlschlagen; bei Bedarf ihre Rückgabewerte prüfen."
+    }
+  ]
+}

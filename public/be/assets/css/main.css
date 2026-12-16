@@ -1,0 +1,243 @@
+main {
+    position: relative;
+    display: inline-block;
+    width: 65%;
+    border: 1px solid #aaa;
+    min-height: 100px;
+    vertical-align: top;
+    margin-left: 33%;
+}
+
+main>.container:hover {
+    background: rgba(214, 221, 205, 1);
+    outline: 2px solid #000;
+}
+
+main>.container.containerCode:hover {
+    background-color: rgb(155, 155, 224);
+}
+
+main>.container textarea,
+main>.container input,
+main>.container select,
+main>.container button,
+main>.container {
+    color: #888;
+    line-height: 1.4em;
+}
+main>.container input {
+	min-width:500px;
+}
+
+main>.container input {
+    font-family: acre-semibold;
+}
+
+main>.container:hover textarea,
+main>.container:hover input,
+main>.container:hover select,
+main>.container:hover button,
+main>.container:hover {
+    color: #000;
+}
+
+main>.container textarea:focus,
+main>.container input:focus {
+    color: #000;
+}
+
+main>.container button:hover {
+    color: #fff;
+}
+
+main>.container.containerParagraph textarea:focus main>.container.containerParagraph:hover textarea {
+    color: #444;
+}
+
+main>.container.containerCode textarea:focus,
+main>.container.containerCode:hover textarea {
+    color: #384d68;
+}
+
+main>.container.containerTerminal textarea:focus,
+main>.container.containerTerminal:hover textarea {
+    color: #fff;
+    background-color: #000;
+}
+
+.containerParagraph textarea,
+.containerTerminal textarea,
+.containerHint textarea,
+.containerFunFact textarea,
+.containerCode textarea {
+    width: 98%;
+    height: 200px;
+    padding: 5px;
+    font-size: 1em;
+    border: 1px solid #888;
+    border-radius: 5px;
+}
+
+.containerParagraph textarea ,
+.containerHint textarea ,
+.containerFunFact textarea {
+    font-family: 'acre-light';
+    /* color: #444; */
+    max-width: 98%;
+}
+
+.container.containerCode {
+    background-color: rgb(194, 194, 214);
+}
+
+.containerCode textarea {
+    font-family: 'hackregular';
+    max-width: 98%;
+    /* color: #384d68; */
+}
+
+.container.containerTerminal {
+    background-color: rgb(194, 214, 203);
+}
+
+.containerTerminal textarea {
+    font-family: 'hackregular';
+    max-width: 98%;
+    color: #ccc;
+    background-color: #222;
+}
+
+.containerHeader input {
+    font-size: 2em;
+}
+
+.containerSubheader input {
+    font-size: 1.1em;
+}
+
+.containerBtns {
+    /*
+     text-align: right;
+    */
+}
+
+.container .contentImg {
+    position: relative;
+    display: block;
+    height: 100px;
+}
+
+/* UI-Elemente */
+
+.container button,
+.container .timestamps,
+.container .umbruch,
+.container .control {
+    /* display: none;*/
+    opacity: 0.2;
+}
+
+.container:hover button {
+    display: inline-block;
+    opacity: 1;
+}
+
+.container:hover .umbruch,
+.container:hover .timestamps,
+.container:hover .control {
+    display: block;
+    opacity: 1;
+}
+
+.timestamps>span {
+    color: rgba(0, 0, 0, .5);
+    font-size: .8em;
+    padding: 5px;
+}
+
+.visibilityToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .8em;
+    color: rgba(0, 0, 0, .6);
+    margin-left: 8px;
+    cursor: pointer;
+}
+
+.cardEditor {
+    border: 1px dashed rgba(0, 0, 0, .3);
+    border-radius: 6px;
+    margin: 10px 0;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cardEditor>* {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cardEditor .cardLabel {
+    font-weight: bold;
+    font-size: .9em;
+    color: rgba(0, 0, 0, .6);
+}
+
+.cardEditor textarea {
+    min-height: 60px;
+}
+
+/* Collapse-Icon an der linken Kante jedes Inhaltselements, steht im linken Abstand */
+.collapseIcon {
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #aaa;
+    border-radius: 50%;
+    cursor: pointer;
+    user-select: none;
+    font-size: .8em;
+    z-index: 2;
+}
+
+.collapseIcon:hover {
+    background: #f0f0f0;
+}
+
+/* Aufgeklappt: Inhalt hat Abstand von der linken Kante, das Icon steht darin */
+.container:not(.collapsed) {
+    padding-left: 32px;
+}
+
+/* Vorschau (erste 100 Zeichen) nur im zugeklappten Zustand */
+.collapsePreview {
+    display: none;
+    padding-left: 28px;
+    font-size: .85em;
+    color: rgba(0, 0, 0, .55);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Zugeklappt: alles außer Icon und Vorschau ausblenden, Mindesthöhe 50px */
+.container.collapsed {
+    min-height: 50px;
+}
+
+.container.collapsed>*:not(.collapseIcon):not(.collapsePreview) {
+    display: none;
+}
+
+.container.collapsed .collapsePreview {
+    display: block;
+}

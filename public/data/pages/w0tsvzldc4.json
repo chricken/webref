@@ -1,0 +1,82 @@
+{
+  "content": [
+    {
+      "type": "paragraph",
+      "crDate": 1793716085337,
+      "chDate": 1793716085337,
+      "text": "Die wichtigsten Begriffe dieser Referenz kurz erklärt:"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793716085337,
+      "chDate": 1793716085337,
+      "text": "Webserver & Hosting"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793716085337,
+      "chDate": 1793718440467,
+      "text": "<b>LAMP</b> — Linux + Apache + MySQL + PHP, klassisches Webserver-Paket\n<b>Document-Root</b> — Ordner, den der Webserver als <code>/</code> ausliefert\n<b>VirtualHost</b> — mehrere Domains/Projekte auf einem Server\n<b>mod_php</b> — PHP als Apache-Modul im Server-Prozess\n<b>php-fpm</b> — PHP als eigener Prozess hinter FastCGI\n<b>.htaccess</b> — Apache-Konfig auf Verzeichnisebene (nur mit AllowOverride)\\n<b>Docker</b> — Container-Plattform: Anwendung inkl. PHP/Server/DB als Image paketiert\\n<b>Monolith</b> — Anwendung als eine Einheit (ein Deployment)\\n<b>Microservices</b> — Anwendung aus vielen kleinen, unabhängigen Diensten (eigene DBs, APIs)"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793716085337,
+      "chDate": 1793716085337,
+      "text": "Sprache & Struktur"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793716085337,
+      "chDate": 1793718440467,
+      "text": "<b>Klasse / Objekt</b> — Bauplan und konkrete Instanz\n<b>Interface</b> — Vertrag: welche Methoden eine Klasse haben muss\n<b>Trait</b> — wiederverwendbarer Code-Baustein per <code>use</code>\n<b>Namespace</b> — Präfix gegen Namenskollisionen\n<b>Autoloading</b> — Klassen bei Bedarf automatisch laden (Composer/PSR-4)\n<b>Composer / Packagist</b> — Paketmanager und Paketverzeichnis\n<b>strict_types</b> — strikte Typprüfung pro Datei (<code>declare(strict_types=1)</code>)\n<b>Typ-Juggling</b> — implizite Typumwandlung zur Laufzeit\n<b>Closure / Arrow Function</b> — anonyme Funktionen (<code>function () use ()</code>, <code>fn() =&gt;</code>)\n<b>Exception</b> — Fehlerobjekt, mit <code>try/catch</code> fangbar\\n<b>Attribut</b> — Metadaten per <code>#[...]</code> (PHP 8.0), z. B. <code>#[Route]</code>, per Reflection auslesbar\\n<b>Polymorphie</b> — gleicher Aufruf, unterschiedliches Verhalten je nach konkretem Objekt\\n<b>Design Pattern</b> — bewährte Lösungsvorlage (Factory, Strategy, Observer, Repository …)\\n<b>SOLID</b> — fünf OOP-Grundsätze (Single Responsibility, Open/Closed, Liskov, Interface Segregation, Dependency Inversion)\\n<b>Dependency Injection</b> — Abhängigkeiten per Konstruktor von außen übergeben (statt <code>new</code> in der Klasse)\\n<b>Unit-Test</b> — automatisierter Test für eine kleine Einheit (z. B. eine Methode), mit PHPUnit\\n<b>readonly</b> — Property, die nur einmal (im Konstruktor) gesetzt werden darf (PHP 8.1)\\n<b>match</b> — strenger switch-Ausdruck mit Rückgabewert (PHP 8.0)"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793801368770,
+      "chDate": 1793801368770,
+      "text": "Datentypen & Werte"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793801368770,
+      "chDate": 1793801368770,
+      "text": "<b>Datentyp</b> — Art eines Wertes, etwa ganze Zahl oder Zeichenkette\n<b>Wahrheitswert / bool</b> — Wert für wahr (<code>true</code>) oder falsch (<code>false</code>)\n<b>Integer / int</b> — ganze Zahl ohne Nachkommastellen\n<b>Ganzzahldivision</b> — Division, deren Nachkommastellen in Richtung null abgeschnitten werden\n<b>Gleitkommazahl / float</b> — Zahl mit begrenzter Genauigkeit, die auch Nachkommastellen darstellen kann\n<b>Toleranz</b> — erlaubte Abweichung, etwa beim Vergleich von Messwerten\n<b>String / Zeichenkette</b> — Folge von Zeichen bzw. Bytes, die in PHP häufig Text enthält\n<b>Byte</b> — Dateneinheit aus acht Bits\n<b>Unicode / Codepunkt</b> — Standard zur Zuordnung von Zeichen und anderen Textbestandteilen zu Nummern, den Codepunkten\n<b>UTF-8</b> — Codierung, die Unicode-Codepunkte als ein bis vier Bytes darstellt\n<b>mbstring</b> — PHP-Erweiterung für Funktionen zur Verarbeitung mehrbytekodierter Zeichenketten\n<b>Array</b> — geordnete Sammlung von Werten, die über Schlüssel erreichbar sind\n<b>Schlüssel / Index</b> — Kennzeichnung eines Array-Eintrags; ein Index ist häufig ein Zahlenschlüssel\n<b>Assoziatives Array</b> — Array mit benannten Schlüsseln\n<b>Eigenschaft / Property</b> — im Objekt gespeicherter Wert\n<b>Methode</b> — Funktion, die zu einer Klasse gehört\n<b>Konstruktor</b> — Methode, die beim Erzeugen eines Objekts aufgerufen wird\n<b>Ressource / resource</b> — PHP-Wert, der auf ein verwaltetes Betriebsmittel verweist\n<b>Stream</b> — Schnittstelle zum Lesen oder Schreiben von Daten\n<b>null</b> — Wert, der das Fehlen eines Wertes darstellt\n<b>Null-Coalescing-Operator</b> — <code>??</code> liefert einen Ersatzwert, wenn der linke Wert fehlt oder <code>null</code> ist"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793801368770,
+      "chDate": 1793801368770,
+      "text": "Weitere Begriffe zu Werten"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793801368770,
+      "chDate": 1793801368770,
+      "text": "<b>Skalarer Typ</b> — Typ für einen einzelnen Wert; in PHP <code>bool</code>, <code>int</code>, <code>float</code> oder <code>string</code>\n<b>Literal</b> — direkt im Quellcode geschriebener Wert, etwa <code>42</code> oder <code>'Text'</code>\n<b>Cast</b> — ausdrückliche Umwandlung eines Wertes in einen anderen Typ, beispielsweise mit <code>(int)</code>"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793716085337,
+      "chDate": 1793716085337,
+      "text": "Web & Sicherheit"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793716085337,
+      "chDate": 1793718440467,
+      "text": "<b>Session</b> — serverseitige Daten pro Benutzer (ID als Cookie)\n<b>Cookie</b> — clientseitiger Speicher im Browser\n<b>Superglobal</b> — vordefiniertes Array wie <code>$_GET</code>, <code>$_POST</code>, <code>$_SERVER</code>\n<b>XSS</b> — eingeschleuster JavaScript-Code; Abwehr: <code>htmlspecialchars()</code>\n<b>SQL-Injection</b> — manipuliertes SQL; Abwehr: Prepared Statements\n<b>CSRF</b> — gefälschte Requests im eingeloggten Zustand; Abwehr: Token\n<b>Prepared Statement</b> — SQL mit Platzhaltern, Werte getrennt übergeben\n<b>PDO</b> — einheitliche Datenbank-Schnittstelle\n<b>ORM</b> — Objekte statt SQL schreiben (z. B. Eloquent)\n<b>MVC</b> — Trennung in Model, View, Controller\n<b>REST</b> — zustandslose HTTP-API mit Ressourcen und HTTP-Verben\\n<b>HTTP-Methoden</b> — GET (anfordern), POST (senden), PUT/DELETE (ändern/löschen in APIs)\\n<b>Statuscode</b> — Antwort-Code des Servers: 200 OK, 301/302 Redirect, 404 Not Found, 500 Serverfehler\\n<b>AJAX / fetch</b> — Daten im Hintergrund per JavaScript nachladen, ohne Seiten-Reload\\n<b>Xdebug</b> — Debugger-Erweiterung für PHP: Breakpoints, Schritt-Ausführung, Variablen inspizieren\\n<b>CRUD</b> — Create, Read, Update, Delete: die vier Grundoperationen auf Datensätze\\n<b>Normalisierung</b> — Datenbankdesign in 1NF/2NF/3NF gegen Redundanz\\n<b>NoSQL</b> — nicht-relationale Datenbanken (Key-Value, Document, Column, Graph)\\n<b>Redis</b> — In-Memory-Key-Value-Store, typisch für Caching und Sessions\\n<b>Eloquent</b> — ORM von Laravel (jede Tabelle = ein Model)\\n<b>Migration</b> — versionierte Datenbank-Änderung im Code (Laravel: <code>php artisan migrate</code>)\\n<b>Blade</b> — Template-Engine von Laravel (<code>{{ $var }}</code>, <code>@foreach</code>)\\n<b>Artisan</b> — Kommandozeile von Laravel (<code>php artisan ...</code>)\\n<b>Queue / Job</b> — Hintergrundverarbeitung: Job in Queue legen, Worker arbeitet ihn ab\\n<b>Sanctum / Passport</b> — Laravel-Pakete für API-Authentifizierung (Token bzw. OAuth2)\\n<b>Rate Limiting</b> — Begrenzung von API-Aufrufen pro Nutzer/IP (z. B. 60/Minute)"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793716085337,
+      "chDate": 1793716085337,
+      "text": "Werkzeuge & Formate"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793716085337,
+      "chDate": 1793718440467,
+      "text": "<b>CLI</b> — Kommandozeile (<code>php -v</code>, <code>php -S</code>)\n<b>SAPI</b> — Schnittstelle zwischen PHP und Server (cli, fpm-fcgi, apache2handler)\n<b>JIT</b> — Just-in-Time-Compiler (ab PHP 8.0)\n<b>API</b> — Programmierschnittstelle\n<b>JSON / XML / YAML / CSV / INI / Markdown</b> — Daten- bzw. Konfigformate\n<b>Framework</b> — Grundgerüst mit Routing, ORM, Templating (Laravel, Symfony)\n<b>CMS</b> — Content-Management-System (WordPress, TYPO3)\n<b>.env</b> — Datei mit Umgebungsvariablen (nie versionieren!)\\n<b>PHPUnit</b> — Test-Framework für PHP (<code>vendor/bin/phpunit</code>)\\n<b>CI/CD</b> — Continuous Integration/Delivery: automatische Builds, Tests, Deploys (GitHub Actions, GitLab CI)\\n<b>Guzzle</b> — HTTP-Client für PHP (externe APIs konsumieren)\\n<b>Tailwind / Bootstrap</b> — CSS-Frameworks für Responsive Design\\n<b>Vue / React</b> — JavaScript-Frameworks für interaktive Frontends (SPA)"
+    }
+  ]
+}
