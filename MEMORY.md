@@ -202,3 +202,11 @@ Faktisch keine inhaltliche Überschneidung außer der ID `123`.
   `subheader`, erklärende Absätze und kurze, getrennte Code-/Terminal-Blöcke verwenden.
 - Glossar-Abgleich: `SAPI`, `CGI` und `FastCGI` sind bereits aufgeführt; `php.ini` und
   „Direktive“ fehlten und werden im Artikel direkt eingeführt und erklärt.
+
+## Backend: Seiten per Drag & Drop verschieben (2026-12-17)
+
+- Alte Cut&Paste-Mechanik (✂ + Einfüge-Buttons, `settings.cutPage`, `moveMe`) wurde entfernt.
+- Seiten-Container in `public/be` sind draggable; Drop-Zonen: 8px Rand oben/unten = dazwischen einfuegen (Marker via box-shadow), Mitte = drauf = als ERSTES Kind einhaengen (`.dropInto`).
+- Strg während des Drops = Kopie erstellen (Kopier-Cursor via dropEffect + body.copyDrag) (neue ID, neue Page-Datei via createPageFile + savePageFileById, Titel + „ (Kopie)“).
+- Ablegen auf eigener Seite/eigenen Kindern ist blockiert (`isDescendantOf`); „into“ fügt direkt nach dem Eltern-Eintrag ein (erstes Kind).
+- Drag startet nicht bei Klick in input/textarea/select/button (sonst landet der Caret am Textende).

@@ -333,6 +333,12 @@ main>.container.containerTerminal:hover textarea {
     border-bottom: 3px solid #3c78c8;
 }
 
+.container.dropInto {
+    outline: 3px solid #3c78c8;
+    outline-offset: -3px;
+    background: #eef4fc;
+}
+
 .dropEndZone {
     margin-top: 12px;
     padding: 12px;

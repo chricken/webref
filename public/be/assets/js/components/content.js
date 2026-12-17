@@ -1294,7 +1294,24 @@ const content = {
         blocks.forEach((block, index) => {
             block.draggable = true;
 
+            // Interaktive Elemente (Textfelder etc.) duerfen den Block nicht draggen:
+            // bei mousedown draggable abschalten, bei mouseup wieder aktivieren
+            block.addEventListener('mousedown', (evt) => {
+                if (evt.target.closest('textarea, input, select, button, a, [contenteditable="true"]')) {
+                    block.draggable = false;
+                }
+            });
+            block.addEventListener('mouseup', () => {
+                block.draggable = true;
+            });
+
             block.addEventListener('dragstart', (evt) => {
+                // Klick in Textfelder/Buttons darf keinen Drag starten
+                const t = evt.target;
+                if (t.closest('textarea, input, select, button, a, [contenteditable="true"]')) {
+                    evt.preventDefault();
+                    return;
+                }
                 evt.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'move', index }));
                 evt.dataTransfer.effectAllowed = 'move';
                 block.classList.add('dragging');

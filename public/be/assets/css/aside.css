@@ -170,6 +170,27 @@ aside .containerBtns {
     margin: 5px;
 }
 
+
+/* Drag & Drop in der Seitenuebersicht: gezogene Seite gut sichtbar halten */
+
+/* Strg waehrend Drag: Kopier-Cursor an der Maus */
+body.copyDrag,
+body.copyDrag * {
+    cursor: copy !important;
+}
+/* Drop-Marker in der Seitenuebersicht (box-shadow, da .containerPage border:0 hat) */
+aside .container.containerPage.dropAbove {
+    box-shadow: 0 -3px 0 0 #3c78c8;
+}
+
+aside .container.containerPage.dropBelow {
+    box-shadow: 0 3px 0 0 #3c78c8;
+}
+aside .container.containerPage.dragging {
+    opacity: 1;
+    outline: 2px dashed #3c78c8;
+    outline-offset: -2px;
+}
 aside .container.containerPage.moveMe {
     border-left-width: 10px;
     border-left-color: #f00;

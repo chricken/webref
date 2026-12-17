@@ -71,6 +71,20 @@ const renderPages = () => {
 
 
     console.timeLog('renderPages_' + timerID)
+    // Offen-Status (aufgeklappte Seiten) wiederherstellen inkl. Vorfahren
+    settings.openedPages = JSON.parse(localStorage.getItem('openedPages') || '[]');
+    settings.openedPages.forEach(id => {
+        if (pgsStr[id]) {
+            pgsStr[id].container.classList.add('opened');
+            let p = settings.pages.find(pg => pg.id === id);
+            let guard = 0;
+            while (p && p.parent && guard++ < 100) {
+                p = settings.pages.find(pg => pg.id === p.parent);
+                if (p && pgsStr[p.id]) pgsStr[p.id].container.classList.add('opened');
+            }
+        }
+    });
+
     // Zuletzt geladene Seite anzeigen
     let activePageID = localStorage.getItem('activePageID') || '123';
     if (activePageID) {
@@ -83,7 +97,7 @@ const renderPages = () => {
             el.classList.add('open');
             const activateAndParent = id => {
                 // console.log(id);
-                let page = settings.pages.find(page => page.id == id);
+                let page = settings.pages.find(page => page.id === id);
                 if (page) {
                     // console.log(pgsStr, id);
                     pgsStr[id].container.classList.add('opened');
@@ -109,6 +123,7 @@ const loadPages = () => {
 }
 
 const init = () => {
+    settings.openedPages = JSON.parse(localStorage.getItem('openedPages') || '[]');
     domMapping();
     appendEventlisteners();
     clipboard.init();

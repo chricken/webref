@@ -26,33 +26,27 @@ class Page {
 
 const pages = {
     createNewPage(newIndex, parentID, callback) {
-console.time('pages.createNewPage')
         // Neue Seite erzeugen
         let newPage = new Page({
             parent: parentID
         });
         localStorage.setItem('activePageID', newPage.id);
-console.timeLog('pages.createNewPage')
         // Neue Seitendatei anlegen
         ajax.createPageFile(newPage.id);
-console.timeLog('pages.createNewPage')
 
         // Neue Seite in Liste eintragen
         settings.pages.splice(newIndex, 0, newPage);
-console.timeLog('pages.createNewPage')
 
         // Pages sichern, dann neu rendern
         ajax.savePages().then(
             result => {
                 callback(result)
-                console.timeLog('pages.createNewPage')
             }
         ).then(
             () => {
                 let el = settings.pagesStructured[newPage.id].container;
                 el.classList.add('open');
                 el.querySelector('.inputHeader').focus();
-                console.timeEnd('pages.createNewPage')
             }
         )
     },
@@ -61,25 +55,6 @@ console.timeLog('pages.createNewPage')
                     parent = false,
                     page = {},
                 } = {}) {
-
-        // Seitenauswahl füllen.
-        // Muss hier oben sein, um aufgerufen werden zu können.
-        /*const fillPages = pages => {
-            // Seiten zur Auswahl hinzufügen
-            elSelectShowContentOf.innerHTML = '';
-            pages.forEach(page => {
-                dom.create({
-                    type: 'option',
-                    parent: elSelectShowContentOf,
-                    content: `${page.title} <span style="font-size:.5em">(${page.id})</span>`,
-                    attr: {
-                        value: page.id
-                    }
-                })
-            })
-
-        }
-           */
 
         // Container für Details, die ausgeblendet werden können
         const details = dom.create({
@@ -96,7 +71,7 @@ console.timeLog('pages.createNewPage')
             listeners: {
                 click(evt) {
                     evt.stopPropagation();
-                    parent.classList.toggle('opened')
+                    pages.setOpened(page.id, parent);
                 }
             }
         })
@@ -244,6 +219,128 @@ console.timeLog('pages.createNewPage')
         return details
     },
 
+    // Drag & Drop: Seite verschieben (Shift = Kopie)
+    // Offen-Status (aufgeklappt) umschalten und persistent merken
+    setOpened(pageId, container) {
+        const opened = container.classList.toggle('opened');
+        if (opened) {
+            if (!settings.openedPages.includes(pageId)) settings.openedPages.push(pageId);
+        } else {
+            settings.openedPages = settings.openedPages.filter(id => id !== pageId);
+        }
+        localStorage.setItem('openedPages', JSON.stringify(settings.openedPages));
+        return opened;
+    },
+
+    isDescendantOf(id, ancestorId) {
+        let guard = 0;
+        let cur = settings.pages.find(p => p.id === id);
+        while (cur && cur.parent && guard++ < 1000) {
+            if (cur.parent === ancestorId) return true;
+            cur = settings.pages.find(p => p.id === cur.parent);
+        }
+        return false;
+    },
+
+    pageDragStart(evt, page, container) {
+        // nur der innerste Container ist die Drag-Quelle (dragstart bubbelt!)
+        if (evt.target.closest('.containerPage') !== container) return;
+        evt.stopPropagation();
+        // Klick in Felder/Buttons darf keinen Drag starten
+        const t = evt.target;
+        if (t.closest('input, textarea, select, button, a, [contenteditable="true"]')) {
+            evt.preventDefault();
+            return;
+        }
+        settings.dragPageID = page.id;
+        evt.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'page', id: page.id }));
+        evt.dataTransfer.effectAllowed = 'copyMove'; // sonst blockiert der Browser Strg-Drop (🚫) und drop feuert nicht
+        container.classList.add('dragging');
+    },
+
+    pageDragOver(evt, page, container) {
+        // nur der innerste Container reagiert (Verschachtelung)
+        if (evt.target.closest('.containerPage') !== container) return;
+        const draggedId = settings.dragPageID;
+        if (!draggedId) return;
+        // Nicht auf sich selbst oder in eigene Kinder ablegen
+        if (draggedId === page.id || pages.isDescendantOf(page.id, draggedId)) {
+            evt.dataTransfer.dropEffect = 'none';
+            return;
+        }
+        evt.preventDefault();
+        evt.dataTransfer.dropEffect = evt.ctrlKey ? 'copy' : 'move';
+        document.body.classList.toggle('copyDrag', evt.ctrlKey);
+        const rect = container.getBoundingClientRect();
+        const EDGE = 8; // px: so viel Rand oben/unten = dazwischen einfuegen
+        const above = evt.clientY - rect.top < EDGE;
+        const below = rect.bottom - evt.clientY < EDGE;
+        container.classList.toggle('dropAbove', above);
+        container.classList.toggle('dropBelow', below);
+        container.classList.toggle('dropInto', !above && !below);
+    },
+
+    pageDrop(evt, targetPage, targetIndex, container, renderPages) {
+        evt.preventDefault();
+        evt.stopPropagation();
+        document.body.classList.remove('copyDrag');
+        container.classList.remove('dropAbove', 'dropBelow', 'dropInto');
+        const draggedId = settings.dragPageID || JSON.parse(evt.dataTransfer.getData('text/plain') || '{}').id;
+        if (!draggedId) return;
+        const rect = container.getBoundingClientRect();
+        const EDGE = 8;
+        const zone = (evt.clientY - rect.top < EDGE) ? 'above' : (rect.bottom - evt.clientY < EDGE ? 'below' : 'into');
+        if (evt.ctrlKey) {
+            pages.copyPage(draggedId, targetPage, zone, renderPages);
+        } else {
+            pages.movePage(draggedId, targetPage, zone, renderPages);
+        }
+    },
+
+    // Einfuege-Index + neue Parent-ID fuer eine Drop-Zone bestimmen
+    dropTarget(dragged, targetPage, zone) {
+        if (zone === 'into') {
+            // als ERSTES Kind der Zielseite einhaengen (direkt nach dem Eltern-Eintrag)
+            return { newIndex: settings.pages.indexOf(targetPage) + 1, newParent: targetPage.id };
+        }
+        return {
+            newIndex: settings.pages.indexOf(targetPage) + (zone === 'below' ? 1 : 0),
+            newParent: targetPage.parent
+        };
+    },
+
+    movePage(draggedId, targetPage, zone, renderPages) {
+        const dragged = settings.pages.find(p => p.id === draggedId);
+        if (!dragged) return;
+        settings.pages = settings.pages.filter(p => p !== dragged);
+        const { newIndex, newParent } = pages.dropTarget(dragged, targetPage, zone);
+        dragged.parent = newParent;
+        delete dragged.moveMe;
+        settings.pages.splice(newIndex, 0, dragged);
+        ajax.savePages().then(renderPages);
+    },
+
+    copyPage(draggedId, targetPage, zone, renderPages) {
+        const src = settings.pages.find(p => p.id === draggedId);
+        if (!src) return;
+        const newPage = new Page({ parent: false });
+        newPage.title = (src.title || 'Seite') + ' (Kopie)';
+        newPage.overview = src.overview || '';
+        newPage.visible = src.visible === true;
+        newPage.author = src.author || '';
+        ajax.getSinglePageById(draggedId).then(res => {
+            const payload = res.payload || { content: [] };
+            ajax.createPageFile(newPage.id)
+                .then(() => ajax.savePageFileById(newPage.id, payload))
+                .then(() => {
+                    const { newIndex, newParent } = pages.dropTarget(newPage, targetPage, zone);
+                    newPage.parent = newParent;
+                    settings.pages.splice(newIndex, 0, newPage);
+                    ajax.savePages().then(renderPages);
+                });
+        });
+    },
+
     pageContainer({
                       parent = false,
                       page = {},
@@ -273,13 +370,31 @@ console.timeLog('pages.createNewPage')
                     container.classList.add('hover')
                 },
                 mouseleave(evt) {
-                    dom.$$('aside .containerPage')
+                    dom.$('aside .containerPage')
                     evt.stopPropagation();
                     container.classList.remove('hover')
+                },
+                dragstart(evt) {
+                    pages.pageDragStart(evt, page, container);
+                },
+                dragend(evt) {
+                    document.body.classList.remove('copyDrag');
+                    container.classList.remove('dragging', 'dropAbove', 'dropBelow', 'dropInto');
+                    settings.dragPageID = false;
+                },
+                dragover(evt) {
+                    pages.pageDragOver(evt, page, container);
+                },
+                dragleave(evt) {
+                    container.classList.remove('dropAbove', 'dropBelow', 'dropInto');
+                },
+                drop(evt) {
+                    pages.pageDrop(evt, page, index, container, renderPages);
                 }
             },
             attr: {
-                'data-pageid': page.id
+                'data-pageid': page.id,
+                draggable: 'true'
             }
         })
 
@@ -290,7 +405,6 @@ console.timeLog('pages.createNewPage')
             classes: ['kante']
         })
 
-        page.moveMe && container.classList.add('moveMe');
         page.visible || container.classList.add('hidden');
 
         // Title
@@ -308,8 +422,7 @@ console.timeLog('pages.createNewPage')
             listeners: {
                 click(evt) {
                     evt.stopPropagation();
-                    console.log(container);
-                    container.classList.toggle('opened')
+                    pages.setOpened(page.id, container);
                 }
             }
         })
@@ -414,161 +527,6 @@ console.timeLog('pages.createNewPage')
             }
         })
 
-        containerBtns = dom.create({
-            content: 'Copy Paste: ',
-            classes: ['containerBtns'],
-            parent: container
-        })
-
-        // console.log(page);
-
-        // Diese Seite entfernen
-        dom.create({
-            type: 'button',
-            parent: containerBtns,
-            content: '✂',
-            classes: ['btnShy'],
-            listeners: {
-                click(evt) {
-                    // moveMe bedeutet: Dieses Element wird verschoben
-                    // Allen cutOut-Elementen die Klasse entfernen
-                    // console.log('at click', page);
-                    // console.log('at click pages', settings.pages);
-                    console.time()
-                    settings.pages.forEach(page => {
-                        if (page?.moveMe)
-                            page.moveMe = false
-                    });
-                    page.moveMe = true;
-                    evt.stopPropagation();
-                    settings.cutPage = page;
-                    console.timeLog()
-                    renderPages();
-                    console.timeEnd()
-                }
-            }
-        })
-
-        // Testen, ob die Seite eingefügt werden darf
-        let canBePasted = true;
-        if (!settings.cutPage) canBePasted = false;
-        // Sichergehen, dass ein Element nicht ein eigenes Kind-Element verschoben wird
-        const checkID = page => {
-
-            if (page && settings.cutPage.id == page.id) canBePasted = false;
-            // Eltern-Element prüfen, ob hier eine Übereinstimmung vorliegt
-            if (page && page.parent) checkID(settings.pages.find(val => val.id == page.parent));
-        }
-        checkID(page);
-
-        // ÜBER diese einfügen
-        if (canBePasted) {
-            dom.create({
-                type: 'button',
-                parent: containerBtns,
-                content: '⇗',
-                classes: ['btnShy'],
-                listeners: {
-                    click(evt) {
-                        evt.stopPropagation();
-                        // Seite ausschneiden
-                        settings.pages = settings.pages.filter(
-                            page => page != settings.cutPage
-                        );
-                        // An der richtigen Stelle neu einfügen
-                        let newIndex = settings.pages.indexOf(page);
-                        settings.pages.splice(newIndex, 0, settings.cutPage);
-                        // Eltern-ID übertragen
-                        settings.cutPage.parent = page.parent;
-                        settings.cutPage.moveMe = false;
-                        settings.cutPage = false;
-                        // Speichern
-                        ajax.savePages().then(
-                            renderPages
-                        )
-                    }
-                }
-            })
-
-            // UNTER diese verschieben
-            dom.create({
-                type: 'button',
-                parent: containerBtns,
-                content: '⇘',
-                classes: ['btnShy'],
-                listeners: {
-                    click(evt) {
-                        evt.stopPropagation();
-                        // Seite ausschneiden
-                        settings.pages = settings.pages.filter(
-                            page => page != settings.cutPage
-                        );
-                        // An der richtigen Stelle neu einfügen
-                        let newIndex = settings.pages.indexOf(page);
-                        settings.pages.splice(newIndex + 1, 0, settings.cutPage);
-                        // Eltern-ID übertragen
-                        settings.cutPage.parent = page.parent;
-                        settings.cutPage.moveMe = false;
-                        settings.cutPage = false;
-                        // Speichern
-                        ajax.savePages().then(
-                            renderPages
-                        )
-                    }
-                }
-            })
-
-            // IN diese einfügen
-            dom.create({
-                type: 'button',
-                parent: containerBtns,
-                content: '⇒',
-                classes: ['btnShy'],
-                listeners: {
-                    click(evt) {
-                        // console.time()
-                        evt.stopPropagation();
-                        // Seite ausschneiden
-                        settings.pages = settings.pages.filter(
-                            page => page != settings.cutPage
-                        );
-                        // An der richtigen Stelle neu einfügen
-                        // let newIndex = settings.pages.indexOf(page);
-                        // Neues Element ans Ende des Array hängen hat den Effekt, dass die Seite als letztes gefunden und in das Parent-Element eingehängt wird.
-                        settings.pages.push(settings.cutPage);
-                        // console.timeLog()
-                        // Eltern-ID übertragen
-                        settings.cutPage.parent = page.id;
-                        settings.cutPage.moveMe = false;
-                        settings.cutPage = false;
-                        // console.timeLog()
-                        // Speichern
-                        // console.log(settings.pages);
-                        ajax.savePages().then(
-                            renderPages
-                        ).then(
-                            // () => console.timeEnd()
-                        )
-                    }
-                }
-            })
-            /*
-            dom.create({
-                type: 'button',
-                parent: details,
-                content: '⎘',
-                classes: ['btnShy'],
-                listeners: {
-                    click(evt) {
-                        evt.stopPropagation();
-                        settings.cutPage.parent = page.id;
-                        renderPages();
-
-                    }
-                }
-            })
-            */
-        }
 
         // Kinder-Elemente
         let elChildren = dom.create({
