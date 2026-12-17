@@ -1,215 +1,153 @@
-# Readme — JS-Ref (phpref)
+# Webref
 
-Anwender-Anleitung für die JavaScript-Referenz-Website. Die Anwendung besteht aus einem
-kleinen Node-Server, einem öffentlichen Frontend (die Referenz) und einem Editor (`/be`),
-mit dem Seiten und Inhalte gepflegt werden. Gespeichert wird alles in JSON-Dateien unter
-`public/data/` — es wird keine Datenbank benötigt.
+Eine persönliche **Web-Referenz** (Fokus PHP). Sie dient als Nachschlagewerk
+und stellt den gesamten Inhalt als navigierbaren Seitenbaum dar. Inhalte werden
+nicht in einer Datenbank, sondern in **JSON-Dateien auf dem Dateisystem** gespeichert
+und über einen kleinen Node-Server gepflegt.
 
----
+Vorgänger war die JavaScript-Referenz **jsref** (online: http://jsreferenz.de).
 
-## 1. Voraussetzungen
+## Technologie-Stack
 
-- **Node.js** (beliebige aktuelle LTS-Version) — prüfen mit `node -v`
-- Ein moderner Browser (Chrome, Edge, Firefox)
-- Optional: Git, um das Projekt zu klonen
+| Ebene | Technologie |
+|---|---|
+| Server | Node.js + Express 4 (`server.js`, Port **8910**) |
+| Frontend | Vanilla JS (ES-Module), kein Build-Step |
+| Editor (Backend) | Vanilla JS (ES-Module) unter `public/be/` |
+| Markdown-Rendering | marked (ESM) unter `public/assets/js/libraries/` |
+| Datei-Upload | formidable 2 |
+| Browser öffnen | better-opn |
+| Datenspeicher | JSON-Dateien (`public/data/`) |
 
-## 2. Installation
+Abhängigkeiten siehe `package.json` (nur `express`, `formidable`, `better-opn`).
+
+## Start
 
 ```bash
-cd phpref
-npm install
+npm start
 ```
 
-Installiert die drei Abhängigkeiten aus `package.json`: `express`, `formidable`, `better-opn`.
+bzw. unter Windows `start.bat`. Der Server startet auf Port **8910** und öffnet
+automatisch zwei Browser-Tabs:
 
-## 3. Anwendung starten
+- `http://localhost:8910/` — Frontend (die Referenz)
+- `http://localhost:8910/be` — Backend-Editor zum Pflegen der Inhalte
 
-```bash
-node server.js
-```
-
-Der Server läuft danach auf **Port 8910** und öffnet automatisch zwei Browser-Tabs:
-
-| URL | Zweck |
-|---|---|
-| `http://localhost:8910/` | Frontend — die Referenz (Startseite: Home, ID `123`) |
-| `http://localhost:8910/be` | Editor — Seitenbaum und Inhalte bearbeiten |
-
-> **Hinweis zu `start.bat` / `npm start`:** Die `start.bat` ruft `npm start` auf, in
-> `package.json` ist aber kein `start`-Script definiert. `npm start` endet daher mit
-> „Missing script: start". Direkt `node server.js` starten, oder in `package.json`
-> ergänzen: `"scripts": { "start": "node server.js" }`.
-
-Server beenden: `Strg + C` im Terminal.
-
-## 4. Frontend bedienen (die Referenz)
-
-- **Navigation:** Linke Sidebar zeigt den Seitenbaum. Auf das Plus-Symbol klicken, um
-  Unterseiten auf-/zuklappen. Ein Klick auf einen Titel lädt die Seite.
-- **URL:** Die Adresszeile enthält die Seiten-ID, z. B. `http://localhost:8910/?id=123`.
-  Seite direkt aufrufen oder Link kopieren/teilen.
-- **Suche:** Suchfeld oben in der Sidebar. Durchsucht den Volltext **aller** Seiten und
-  zeigt Treffer mit Fundstellenanzahl. Klick auf einen Treffer lädt die Seite.
-- **„Letzte Änderungen":** Auf der Startseite (Home) werden Seiten aufgelistet, die in den
-  letzten 14 Tagen bearbeitet wurden.
-- **Inhaltsnavigation:** Rechte/rechte Spalte (Subnav) listet alle Überschriften der
-  aktuellen Seite als Sprungmarken.
-- **Code-Blöcke:** Blauer Kasten mit „Kopieren"-Button (legt den Code in die Zwischenablage).
-- **Bilder:** Klick auf „Bild vergrößern" öffnet ein Modal; schließen mit `Esc`, Klick auf
-  den Hintergrund oder das ✕.
-
-## 5. Editor bedienen (`/be`)
-
-Der Editor ist zweigeteilt: links (`aside`) der **Seitenbaum**, rechts (`main`) der
-**Inhalt** der gewählten Seite.
-
-### 5.1 Seiten verwalten (linke Spalte)
-
-Jeder Eintrag im Baum hat Buttons:
-
-| Button | Bedeutung |
-|---|---|
-| ⯈ (Pfeil) | Details ein-/ausklappen (Titel, ID, Datum, Sichtbarkeit) |
-| 🖫 | Seitenbaum speichern |
-| ⇗ / ⇘ / ⇒ | Neue Seite **oberhalb** / **unterhalb** / **als Kind** dieser Seite anlegen |
-| ✖ | Seite löschen (mit Sicherheitsabfrage — nicht rückgängig zu machen!) |
-| ✂ + ⇗ / ⇘ / ⇒ | Seite **ausschneiden** und an anderer Stelle **einfügen** (verschieben) |
-
-Im Detailbereich:
-- **Titel** direkt im Eingabefeld ändern (wird beim Verlassen automatisch gespeichert).
-- **Is Visible?** — Checkbox, ob die Seite im Frontend in der Navigation erscheint.
-- **Zeige Inhalt von:** ID einer anderen Seite eintragen — diese Seite zeigt dann deren
-  Inhalt an ( praktisch für Querverweise), ohne eigenen Inhalt zu haben.
-
-> Die zuletzt geöffnete Seite wird im Browser gespeichert (`localStorage`) und beim
-> nächsten Öffnen des Editors automatisch wieder geladen.
-
-### 5.2 Inhalte bearbeiten (rechte Spalte)
-
-Zwischen den Blöcken befinden sich grüne **„+"-Buttons**, um neue Blöcke einzufügen:
-`+ Header` (h2), `+ Subheader` (h3), `+ Text`, `+ Code`, `+ Terminal`, `+ Links`, `+ Bild`.
-
-- Jeder Block hat sein eigenes Eingabefeld und wird sofort in `public/data/pages/<id>.json`
-  gespeichert (beim Speichern der Seite).
-- **Bild-Upload:** Button „+ Bild" → Datei auswählen → wird nach
-  `public/assets/img/uploads/` hochgeladen, der Dateiname wird im Block gespeichert.
-- Blöcke lassen sich über eigene Buttons löschen/verschieben (je nach Implementierung
-  im Block-Footer).
-
-### 5.3 Content-Typen im Überblick
-
-| Typ | Darstellung im Frontend |
-|---|---|
-| header | Große Überschrift (h2) + Subnav-Eintrag |
-| subheader | Überschrift (h3) + Subnav-Eintrag |
-| paragraph | Fließtext, HTML-Tags erlaubt |
-| code | Code-Block (Monospace) mit Kopier-Button |
-| terminal | Konsolen-/Terminal-Ausgabe |
-| links | Liste von Links (Titel + URL) |
-| image | Bild aus `uploads/` mit Vergrößerungs-Modal + optionalem Untertext |
-| hint | Hinweis-Box mit „!"-Icon |
-| funfact | Fun-Fact-Box |
-
-## 6. Datenablage (wo was gespeichert wird)
-
-```
-public/data/
-├── pages.json          alle Seiten als flache Liste; Baum über das Feld "parent"
-└── pages/<id>.json     Inhalt einer Seite: { "content": [ ...Blöcke... ] }
-public/assets/img/uploads/   hochgeladene Bilder
-```
-
-**Seiten-Eintrag in `pages.json`:**
-
-```json
-{
-  "id": "hf8li0aggqw",
-  "title": "Legal",
-  "overview": "",
-  "crDate": 1693906715354,
-  "chDate": 1693906722676,
-  "author": "",
-  "parent": false,
-  "visible": true,
-  "moveMe": false,
-  "hasChildren": false
-}
-```
-
-- `parent: false` = Oberste Ebene; sonst die ID der Elternseite.
-- `visible: false` = Seite erscheint nicht in der Frontend-Navigation.
-- `showContentOf` (optional) = ID einer Seite, deren Inhalt angezeigt wird.
-
-**Inhalts-Block in `pages/<id>.json`:**
-
-```json
-{
-  "type": "code",
-  "text": "console.log('Hallo');",
-  "crDate": 1683203099843,
-  "chDate": 1684228230103
-}
-```
-
-Zum Sichern einfach den Ordner `public/data/` und `public/assets/img/uploads/` kopieren
-(oder die vorhandenen `data.zip` / `public.zip` als Vorlage nutzen).
-
-## 7. Server-API (für eigene Skripte)
-
-Alle Endpunkte erwarten `POST` mit JSON-Body (`content-type: application/json`):
-
-| Route | Body | Antwort |
-|---|---|---|
-| `POST /savePages` | kompletter Seitenbaum (`{"pages": [...]}`) | `{status: "ok"}` |
-| `POST /createPageFile` | `{ "id": "<id>" }` | legt leere Seite an |
-| `POST /getSinglePage` | `{ "id": "<id>" }` | `{status, payload: {content: [...]}}` |
-| `POST /savePageFile` | `{ "id": "<id>", "payload": {...} }` | `{status: "ok"}` |
-| `POST /uploadImg` | `multipart/form-data`, Feldname `upload` | `{status: "ok", filename: "..."}` |
-
-Beispiel:
-
-```bash
-curl -X POST http://localhost:8910/getSinglePage \
-  -H "content-type: application/json" \
-  -d '{"id":"123"}'
-```
-
-## 8. React-App (Experiment, optional)
-
-Unter `public/react/` liegt eine separate Vite-App (React 19 + Zustand), die dieselben
-JSON-Daten rendert. Sie ist eigenständig und wird **nicht** vom Hauptserver gebaut:
-
-```bash
-cd public/react
-npm install
-npm run dev      # Entwicklungsserver (eigener Port, siehe Terminalausgabe)
-npm run build    # Produktions-Build nach public/react/dist
-```
-
-## 9. Troubleshooting
-
-| Problem | Ursache / Lösung |
-|---|---|
-| `npm start` → „Missing script: start" | In `package.json` fehlt das `start`-Script. Lösung: `node server.js` direkt starten oder Script ergänzen (siehe Kap. 3). |
-| Port 8910 belegt → Server startet nicht | Eine andere Instanz läuft noch, oder ein anderer Dienst nutzt den Port. Prozess beenden oder Port in `server.js` ändern (`const port = 8910`). |
-| Seite lädt nicht / 404 bei `?id=...` | Zur ID existiert keine Datei in `public/data/pages/`. IDs in `pages.json` und Dateinamen müssen übereinstimmen. |
-| Änderungen im Editor erscheinen nicht im Frontend | Seite im Frontend neu laden (Browser-Cache); Editor speichern (🖫 bzw. Seite speichern). |
-| Bild-Upload schlägt fehl | Ordner `public/assets/img/uploads/` muss existieren und beschreibbar sein. |
-| Suche findet nichts | Die Suche lädt alle Seiten-JSONs beim Start; bei sehr vielen Seiten dauert das kurz. Konsole auf Fehler prüfen (`F12`). |
-| `EADDRINUSE` | Siehe „Port belegt“. |
-
-## 10. Projektstruktur (Kurzüberblick)
+## Projektstruktur
 
 ```
 phpref/
-├── server.js            Express-Server (Port 8910, API + statische Dateien)
-├── start.bat            Windows-Start (ruft npm start auf — siehe Kap. 3)
-├── package.json         Abhängigkeiten (express, formidable, better-opn)
-├── description.md       Technische Projektbeschreibung (Architektur, Datenmodell)
+├── server.js                  Express-Server (API + statische Auslieferung)
+├── start.bat                  "npm start"
+├── package.json
+├── PHP Developer.pdf          Lehrplan des PHP-Kurses (8 Wochen)
+├── description.md             Ausführliche Projektbeschreibung
+├── MEMORY.md                  Projekt-Erkenntnisse & Regeln (Escaping, Glossar, Stil, Farben)
+├── Readme.md                  Diese Datei
 ├── public/
-│   ├── index.html       Frontend
-│   ├── assets/          CSS, JS-Module, Fonts, Bilder (uploads/)
-│   ├── be/              Editor (index.html + assets/js)
-│   ├── react/           React/Vite-Experiment (eigenes npm-Projekt)
-│   └── data/            pages.json + pages/<id>.json (alle Inhalte)
+│   ├── index.html             Frontend-Einstieg (nav / subnav / main / footer)
+│   ├── assets/
+│   │   ├── css/               styles.css, main.css, nav.css — Farbschema: Erd-Töne (Orange/Beige/Rot)
+│   │   ├── js/                index.js, components.js, dom.js, ajax.js, helpers.js, settings.js
+│   │   │   └── libraries/     marked.esm.js (Markdown-Rendering)
+│   │   ├── fonts/             Acre, Hack, Luxi-Mono (Webfonts + Lizenzen)
+│   │   └── img/               Bilder + uploads/ (Upload-Ziel)
+│   ├── be/                    Backend-Editor „PHP-Ref Backend" (eigenes CSS-Schema)
+│   │   ├── index.html
+│   │   └── assets/
+│   │       ├── css/           aside.css, main.css, styles.css
+│   │       └── js/            be.js, ajax.js, settings.js, components/{pages.js, content.js, clipboard.js}
+│   ├── data/                  Referenz-Daten (Datenspeicher)
+│   │   ├── pages.json         Seitenbaum-Metadaten (662 Seiten, 94 unsichtbar)
+│   │   └── pages/<id>.json    Inhalt pro Seite (805 Dateien inkl. Kopien, 5.117 Content-Blöcke)
+│   └── data - Kopie/          Backup des Datenbestands
+└── .idea/                     IntelliJ-Projektdateien
 ```
+
+## Server-API (`server.js`)
+
+| Route | Funktion |
+|---|---|
+| `GET /*` | Statische Dateien aus `public/` (mit `extensions: ['html']`) |
+| `POST /savePages` | Speichert den kompletten Seitenbaum nach `public/data/pages.json` |
+| `POST /createPageFile` | Legt `public/data/pages/<id>.json` mit `{content: []}` an |
+| `POST /getSinglePage` | Liefert den Inhalt einer Seite (`{id}`) zurück |
+| `POST /savePageFile` | Speichert den Inhalt einer Seite (`{id, payload}`) |
+| `POST /uploadImg` | Bild-Upload via formidable nach `public/assets/img/uploads` |
+
+## Datenmodell
+
+**`pages.json`** — `{"pages": [...]}`; Baumstruktur über `parent`-Verweis (Root: `parent: false`):
+`{ id, title, overview, crDate, chDate, author, parent, visible, moveMe, hasChildren }`.
+IDs sind 10-stellige Zufallsstrings (base36, z. B. `123`, `sx5n8fpzuo`); Kinder stehen direkt
+nach dem Eltern-Eintrag im Array. Es gibt genau einen Root: **Home** (`id: "123"`).
+
+**`pages/<id>.json`** — `{"content": [ { type, crDate, chDate, text, ... } ]}`.
+
+Content-Typen im aktuellen Datenbestand (5.117 Blöcke):
+
+| Typ | Anzahl | Beschreibung |
+|---|---|---|
+| paragraph | 2.222 | Fließtext (HTML-Tags wie `<b>`/`<code>` erlaubt, Zeilenumbrüche als `\n`) |
+| code | 1.401 | Code-Block mit Kopier-Button (`<` als `&lt;` gespeichert) |
+| subheader | 1.108 | Zwischenüberschrift (h3) |
+| links | 118 | Linkliste |
+| terminal | 110 | Terminal-/Konsolenbefehle |
+| image | 93 | Bild |
+| hint | 46 | Hinweis-Box |
+| header | 12 | Hauptüberschrift (h2) |
+| funfact | 6 | Fun-Fact-Box |
+| cards | 1 | Karten-Ansicht |
+
+**Escaping-Regel** (Blöcke werden per innerHTML gerendert): In `code`/`terminal` muss `<` als
+`&lt;` gespeichert sein (der Kopier-Button wandelt zurück); in `paragraph`/`hint` sind HTML-Tags
+erlaubt, literale `<`/`>` müssen `&lt;`/`&gt;` sein, vorhandene Entities nicht doppelt escapen.
+
+## Frontend (`public/`)
+
+- **Navigation:** rekursiver Seitenbaum als einklappbare Sidebar (250 px, fixed),
+  aktiver Link hervorgehoben (Erd-Ton `#c2410c`), Eltern aufgeklappt.
+- **Routing:** clientseitig per `history.pushState` mit `?id=<pageID>`; Startseite ist `123` (Home).
+- **Suche:** Volltextsuche über alle Seiteninhalte (lädt alle Page-JSONs beim Start).
+- **Subnav:** Sprungmarken zu allen Headern/Subheadern der aktuellen Seite.
+- **Komponenten** (`components.js`): Rendern je Content-Typ; Code-Blöcke mit Kopier-Button,
+  Zeitstempel (Created / Last Changed) pro Block.
+- **Farbschema:** Erd-Töne — Akzent Orange-Rot `#c2410c`, h2-Balken `#7c2d12`, Beige-Flächen
+  (`#faf6ef` body, `#f3ede3` Container, `#eed7b7` funfact, `#f2ddc0` hint, `#f5efe4` subnav).
+
+## Backend-Editor (`public/be/`)
+
+Rich-Client zum Pflegen der Referenz („PHP-Ref Backend"), erreichbar unter `/be`
+(eigenes, nicht umgestelltes CSS-Schema):
+
+- **Seitenbaum bearbeiten:** Seite anlegen (oberhalb/unterhalb/verschachtelt), löschen, verschieben
+  (cut & paste), Titel ändern, Sichtbarkeit umschalten.
+- **Inhalte bearbeiten:** Blöcke hinzufügen/bearbeiten/speichern (alle Content-Typen inkl. Bild-Upload).
+- **Persistenz:** über die POST-Endpunkte des Servers; zuletzt geöffnete Seite in `localStorage`.
+
+## Inhalt
+
+Der Seitenbaum hat einen Root (**Home [123]**) mit sechs obersten Gruppen — HTML und CSS
+sind unsichtbar (Legacy der jsref-Vorgeschichte), der Fokus liegt auf **PHP**:
+
+```
+Home [123]
+├── HTML / CSS [unsichtbar]   Legacy-Abschnitte der JS-Referenz
+├── JS                        ECMA-Script, DOM, Ajax, NodeJS, React, Vue, Typescript u. a.
+├── PHP                       Grundlagen, Variablen, Kontrollstrukturen, Datenbanken, Composer,
+│                             Laravel, Dateisystem, Redis, Fehlerbehandlung, Testing u. a.
+├── Anhang                    Glossar, Docker, GIT, Editoren, KI im beruflichen Umfeld u. a.
+└── Legal                     Impressum, Datenschutz
+```
+
+Der PHP-Teil deckt den Lehrplan `PHP Developer.pdf` (8 Wochen) ab. Die ausführliche
+Projektbeschreibung steht in `description.md`.
+
+## Regeln (siehe auch MEMORY.md)
+
+- Reines dateibasiertes JSON-„CMS“, kein Datenbank-Server; Backup als `public/data - Kopie/`.
+- **Glossar-Abgleich:** Neue Begriffe in neuen Artikeln prüfen, ob sie im Glossar
+  (Anhang → Glossar) stehen — ggf. nachtragen.
+- **Stil:** beschreibende Texte ausführlich, mit `\n`-Zeilen (kurze Zeilen), Aufzählungen, Querverweisen.
+- **Farbschema:** Erd-Töne (Orange/Beige/Rot) in `public/assets/css/`; Editor `public/be/` bewusst nicht umgestellt.
+- `.gitignore` schließt `node_modules` und `.idea` aus.

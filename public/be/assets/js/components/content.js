@@ -4,6 +4,8 @@ import settings from '../settings.js';
 import dom from '/assets/js/dom.js';
 import ajax from '/be/assets/js/ajax.js';
 
+import clipboard from './clipboard.js';
+
 const content = {
     data: {},
     addContentGedoens(parent) {
@@ -247,6 +249,74 @@ const content = {
 
     },
 
+    // Inhaltselement in die Zwischenablage legen (copy oder cut)
+    copyContent(index) {
+        clipboard.add(settings.activePageID, index, 'copy');
+        content.applyClipboardMarks();
+    },
+
+    cutContent(index, btn) {
+        clipboard.add(settings.activePageID, index, 'cut');
+        content.applyClipboardMarks();
+    },
+
+
+    // Inhalt aus der Zwischenablage an Position index einfuegen
+    // Inhalt aus der Zwischenablage an Position index einfuegen (Referenz per uid, nicht per Index)
+    pasteFromClipboard(uid, index) {
+        const item = clipboard.get(uid);
+        if (!item) return;
+
+        const insertCopy = (src, removeOriginal) => {
+            if (!src) return;
+            const copy = JSON.parse(JSON.stringify(src));
+            delete copy.uid; // Kopie bekommt frische uid beim naechsten Markieren
+            copy.crDate = Date.now();
+            copy.chDate = Date.now();
+            let targetIndex = index;
+            if (removeOriginal) {
+                const origIndex = settings.pageData.content.indexOf(src);
+                if (origIndex !== -1) {
+                    if (origIndex < index) targetIndex = index - 1;
+                    settings.pageData.content.splice(origIndex, 1);
+                }
+            }
+            settings.pageData.content.splice(targetIndex, 0, copy);
+            clipboard.remove(uid);
+            ajax.savePageFile(content.data);
+            content.renderPageContent();
+        };
+
+        if (item.pageId === settings.activePageID) {
+            const src = settings.pageData.content.find(el => el.uid === uid);
+            insertCopy(src, item.mode === 'cut');
+        } else {
+            // Quellseite ist eine andere Seite: Inhalt von dort laden
+            ajax.getSinglePageById(item.pageId).then(res => {
+                const src = res.payload.content.find(el => el.uid === uid);
+                insertCopy(src, false);
+                // Cut: Original auf der Quellseite erst NACH erfolgreichem Einfuegen entfernen
+                if (item.mode === 'cut' && src) {
+                    const i = res.payload.content.indexOf(src);
+                    if (i !== -1) {
+                        res.payload.content.splice(i, 1);
+                        ajax.savePageFileById(item.pageId, res.payload);
+                    }
+                }
+            });
+        }
+    },
+
+    // Drag & Drop: Block innerhalb der Seite verschieben
+    moveContent(fromIndex, toIndex) {
+        if (fromIndex === toIndex) return;
+        const cutOut = settings.pageData.content.splice(fromIndex, 1)[0];
+        if (fromIndex < toIndex) toIndex--;
+        settings.pageData.content.splice(toIndex, 0, cutOut);
+        ajax.savePageFile(content.data);
+        content.renderPageContent();
+    },
+
     // Move up and down
     moveUpDown(el, parent, index) {
         if (index > 0) {
@@ -280,6 +350,31 @@ const content = {
                 }
             })
         }
+
+        // Copy / Cut / Paste für Inhaltselemente
+        dom.create({
+            type: 'button',
+            content: '⧉',
+            parent,
+            attr: { title: 'Element kopieren' },
+            listeners: {
+                click() {
+                    content.copyContent(index);
+                }
+            }
+        })
+
+        dom.create({
+            type: 'button',
+            content: '✂',
+            parent,
+            attr: { title: 'Element ausschneiden' },
+            listeners: {
+                click(evt) {
+                    content.cutContent(index, evt.target);
+                }
+            }
+        })
     },
 
     // Klickbares Icon an der linken Kante, um das Inhaltselement auf-/zuzuklappen.
@@ -1172,7 +1267,92 @@ const content = {
             content[el.type](el, index);
         })
 
+        content.setupDragAndDrop();
+        content.applyClipboardMarks();
+        if (!settings._clipListenerBound) {
+            settings._clipListenerBound = true;
+            window.addEventListener('clipboard:changed', () => content.applyClipboardMarks());
+        }
+
+    },
+
+    // Markierungen (cut/copy) anhand des Clipboard-Status auf die Bloecke setzen
+    applyClipboardMarks() {
+        const blocks = [...settings.elements.containerContent.querySelectorAll(':scope > .container:not(.containerBtns)')];
+        blocks.forEach((block, index) => {
+            block.classList.remove('cut', 'copy');
+            const el = settings.pageData.content[index];
+            const item = el && settings.contentClipboard.find(i => i.pageId === settings.activePageID && i.uid === el.uid);
+            if (item) block.classList.add(item.mode);
+        });
+    },
+
+    // Drag & Drop aufsetzen: Bloecke verschiebbar + Drop-Zonen (oberhalb/unterhalb)
+    setupDragAndDrop() {
+        const blocks = [...settings.elements.containerContent.querySelectorAll(':scope > .container:not(.containerBtns)')];
+
+        blocks.forEach((block, index) => {
+            block.draggable = true;
+
+            block.addEventListener('dragstart', (evt) => {
+                evt.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'move', index }));
+                evt.dataTransfer.effectAllowed = 'move';
+                block.classList.add('dragging');
+            });
+            block.addEventListener('dragend', () => {
+                block.classList.remove('dragging');
+                blocks.forEach(b => b.classList.remove('dropAbove', 'dropBelow'));
+            });
+
+            block.addEventListener('dragover', (evt) => {
+                evt.preventDefault();
+                const rect = block.getBoundingClientRect();
+                const above = evt.clientY < rect.top + rect.height / 2;
+                block.classList.toggle('dropAbove', above);
+                block.classList.toggle('dropBelow', !above);
+            });
+            block.addEventListener('dragleave', () => {
+                block.classList.remove('dropAbove', 'dropBelow');
+            });
+
+            block.addEventListener('drop', (evt) => {
+                evt.preventDefault();
+                block.classList.remove('dropAbove', 'dropBelow');
+                const rect = block.getBoundingClientRect();
+                const above = evt.clientY < rect.top + rect.height / 2;
+                let target = above ? index : index + 1;
+                const data = JSON.parse(evt.dataTransfer.getData('text/plain') || '{}');
+                if (data.kind === 'move') {
+                    content.moveContent(data.index, target);
+                } else if (data.kind === 'clip') {
+                    content.pasteFromClipboard(data.uid, target);
+                }
+            });
+        });
+
+        // Drop-Zone am Seitenende
+        const endZone = dom.create({
+            classes: ['dropEndZone'],
+            parent: settings.elements.containerContent,
+            content: 'Hier ablegen, um ans Seitenende einzufuegen',
+            listeners: {
+                dragover(evt) { evt.preventDefault(); endZone.classList.add('dropActive'); },
+                dragleave() { endZone.classList.remove('dropActive'); },
+                drop(evt) {
+                    evt.preventDefault();
+                    endZone.classList.remove('dropActive');
+                    const data = JSON.parse(evt.dataTransfer.getData('text/plain') || '{}');
+                    const target = settings.pageData.content.length;
+                    if (data.kind === 'move') {
+                        content.moveContent(data.index, target);
+                    } else if (data.kind === 'clip') {
+                        content.pasteFromClipboard(data.uid, target);
+                    }
+                }
+            }
+        });
     }
+
 }
 
 export default content;

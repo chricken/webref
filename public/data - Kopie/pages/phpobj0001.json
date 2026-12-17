@@ -1,0 +1,88 @@
+{
+  "content": [
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Ein <b>Objekt</b> ist ein Wert, der Daten und dazugehörige Funktionen bündelt.\nEine <b>Klasse</b> beschreibt als Bauplan, welche Daten und Funktionen ihre Objekte haben.\nMit <code>new</code> wird aus einer Klasse ein konkretes Objekt erzeugt; es heißt auch <b>Instanz</b> der Klasse."
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Eigenschaften und Methoden"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Eine <b>Eigenschaft</b> (<i>Property</i>) speichert Daten im Objekt.\nEine <b>Methode</b> ist eine Funktion der Klasse.\nMit <code>-&gt;</code> werden Eigenschaften gelesen oder verändert und Methoden aufgerufen.\n<code>public</code> erlaubt den Zugriff von außerhalb der Klasse; <code>$this</code> bezeichnet innerhalb einer Methode das aktuelle Objekt."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\nclass Person {\n    public string $name = 'Ada';\n\n    public function begruessen(): string {\n        return 'Hallo ' . $this->name;\n    }\n}\n\n$person = new Person();\necho $person->name;          // Ada\n$person->name = 'Mia';\necho $person->begruessen();  // Hallo Mia"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Objekte mit Anfangswerten erzeugen"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Der <b>Konstruktor</b> <code>__construct()</code> wird beim Erzeugen eines Objekts automatisch aufgerufen.\nEr kann Werte entgegennehmen und damit Eigenschaften initialisieren, also erstmals setzen."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\nclass Buch {\n    public string $titel;\n\n    public function __construct(string $titel) {\n        $this->titel = $titel;\n    }\n}\n\n$buch = new Buch('PHP');\necho $buch->titel;            // PHP"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Objekte prüfen und untersuchen"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "<code>is_object()</code> prüft, ob ein Wert ein Objekt ist.\n<code>instanceof</code> prüft, ob ein Objekt zu einer Klasse oder einer davon abgeleiteten Klasse gehört.\n<code>get_class()</code> nennt die Klasse eines Objekts; <code>var_dump()</code> zeigt Informationen über den Wert."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\nclass Buch {}\n$buch = new Buch();\nvar_dump(is_object($buch));  // true\nvar_dump($buch instanceof Buch); // true\necho get_class($buch);       // Buch"
+    },
+    {
+      "type": "subheader",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Zuweisen und kopieren"
+    },
+    {
+      "type": "paragraph",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Bei einer gewöhnlichen Zuweisung greifen beide Variablen auf dasselbe Objekt zu.\nEine Änderung am Objekt ist deshalb über beide Variablen sichtbar.\n<code>clone</code> erstellt ein neues Objekt als Kopie; enthaltene Objekte werden dabei nicht automatisch mitkopiert."
+    },
+    {
+      "type": "code",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "&lt;?php\nclass Buch {\n    public string $titel = 'PHP';\n}\n$a = new Buch();\n$b = $a;\n$b->titel = 'Arrays';\necho $a->titel;              // Arrays\n$c = clone $a;\n$c->titel = 'Objekte';\necho $a->titel;              // Arrays"
+    },
+    {
+      "type": "hint",
+      "crDate": 1793720000000,
+      "chDate": 1793720000000,
+      "text": "Nicht jede Eigenschaft und Methode ist von außen zugänglich: Die Sichtbarkeit der Klasse bestimmt den erlaubten Zugriff.\nWeitere Grundlagen und Unterseiten zu Sichtbarkeit und Vererbung stehen auf der Seite <a href=\"?id=n37x8uhuns0\">Objektorientierung</a>."
+    }
+  ]
+}

@@ -69,6 +69,26 @@ const ajax = {
 
     },
 
+    savePageFileById(id, payload) {
+        return fetch('/savePageFile', {
+            method: 'post',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id, payload })
+        }).then(
+            res => res.json()
+        )
+    },
+
+    getSinglePageById(id) {
+        return fetch('/getSinglePage', {
+            method: 'post',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id })
+        }).then(
+            res => res.json()
+        )
+    },
+
     openSinglePage() {
         let id = settings.activePageID;
         fetch('/getSinglePage', {

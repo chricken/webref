@@ -17,7 +17,7 @@ server.use(express.static('public', {
     extensions: ['html']
 }));
 
-server.use(express.json());
+server.use(express.json({ limit: '25mb' }));
 
 // Variablen
 const paths = {

@@ -1,14 +1,14 @@
-# phpref — Projektbeschreibung
+# Webref — Projektbeschreibung
 
-Eine persönliche **PHP-Referenz-Website**, entstanden im Zuge eines PHP-Kurses
-(„PHP Developer“, Lehrplan siehe `PHP Developer.pdf`). Sie dient als Nachschlagewerk
-und stellt den gesamten Kursinhalt als navigierbaren Seitenbaum dar. Inhalte werden
+Eine persönliche **Web-Referenz** (Fokus PHP). Sie dient als Nachschlagewerk
+und stellt den gesamten Inhalt als navigierbaren Seitenbaum dar. Inhalte werden
 nicht in einer Datenbank, sondern in **JSON-Dateien auf dem Dateisystem** gespeichert
 und über einen kleinen Node-Server gepflegt.
 
 Vorgänger war die JavaScript-Referenz **jsref** (online: http://jsreferenz.de) —
 der JS-Datenbestand (`public/data_js`) wurde inzwischen entfernt; das JS-Original
-ist online und in der Git-Historie erreichbar.
+ist online und in der Git-Historie erreichbar. Reste der JS-Referenz sind als
+unsichtbare Abschnitte (HTML, CSS) im Baum erhalten.
 
 ## Technologie-Stack
 
@@ -17,6 +17,7 @@ ist online und in der Git-Historie erreichbar.
 | Server | Node.js + Express 4 (`server.js`, Port **8910**) |
 | Frontend | Vanilla JS (ES-Module), kein Build-Step |
 | Editor (Backend) | Vanilla JS (ES-Module) unter `public/be/` |
+| Markdown-Rendering | marked (ESM) unter `public/assets/js/libraries/` |
 | Datei-Upload | formidable 2 |
 | Browser öffnen | better-opn |
 | Datenspeicher | JSON-Dateien (`public/data/`) |
@@ -32,23 +33,31 @@ phpref/
 ├── server.js                  Express-Server (API + statische Auslieferung)
 ├── start.bat                  "npm start"
 ├── package.json
-├── PHP Developer.pdf          Lehrplan des Kurses (8 Wochen), alle Themen in der Referenz abgedeckt
+├── PHP Developer.pdf          Lehrplan des Kurses (8 Wochen)
 ├── description.md             Diese Datei
+├── Readme.md                  Projekt-README
 ├── MEMORY.md                  Projekt-Erkenntnisse & Regeln (Escaping, Glossar-Abgleich, Stil, Farben)
+├── AGENTS.md                  Projekt-Hinweise für Agenten
 ├── public/
+│   ├── AGENTS.md              Hinweis für Agenten im public-Verzeichnis
 │   ├── index.html             Frontend-Einstieg (nav / subnav / main / footer)
+│   ├── favicon.ico/.png/.psd  Favicons
 │   ├── assets/
 │   │   ├── css/               styles.css, main.css, nav.css — Farbschema: Erd-Töne (Orange/Beige/Rot)
 │   │   ├── js/                index.js, components.js, dom.js, ajax.js, helpers.js, settings.js
-│   │   ├── fonts/             Acre, Hack (Webfonts + Lizenzen)
-│   │   └── img/               Bilder + uploads/
-│   ├── be/                    Backend-Editor ("JS-Ref Backend", eigenes CSS-Schema)
+│   │   │   └── libraries/     marked.esm.js (Markdown-Rendering)
+│   │   ├── fonts/             Acre, Hack, Luxi-Mono (Webfonts + Lizenzen)
+│   │   └── img/               Bilder + uploads/ (Upload-Ziel)
+│   ├── be/                    Backend-Editor „PHP-Ref Backend" (eigenes CSS-Schema)
 │   │   ├── index.html
-│   │   └── assets/{css,js}/   be.js, ajax.js, settings.js, components/{pages.js, content.js}
-│   ├── data/                  PHP-Referenz (Datenspeicher)
-│   │   ├── pages.json         Seitenbaum-Metadaten (84 Seiten)
-│   │   └── pages/<id>.json    Inhalt pro Seite (84 Dateien, 344 Content-Blöcke)
-│   └── data.zip               Backup des Datenbestands
+│   │   ├── favicon_be.ico
+│   │   └── assets/
+│   │       ├── css/           aside.css, main.css, styles.css
+│   │       └── js/            be.js, ajax.js, settings.js, components/{pages.js, content.js, clipboard.js}
+│   ├── data/                  Referenz-Daten (Datenspeicher)
+│   │   ├── pages.json         Seitenbaum-Metadaten (662 Seiten, 94 davon unsichtbar)
+│   │   └── pages/<id>.json    Inhalt pro Seite (805 Dateien inkl. Kopien, 5.117 Content-Blöcke)
+│   └── data - Kopie/          Backup des Datenbestands (Kopie von data/)
 └── .idea/                     IntelliJ-Projektdateien
 ```
 
@@ -68,22 +77,24 @@ phpref/
 **`pages.json`** — `{"pages": [...]}`; Baumstruktur über `parent`-Verweis (Root: `parent: false`):
 `{ id, title, overview, crDate, chDate, author, parent, visible, moveMe, hasChildren }`.
 IDs sind 10-stellige Zufallsstrings (base36, z. B. `123`, `sx5n8fpzuo`); Kinder stehen direkt
-nach dem Eltern-Eintrag im Array.
+nach dem Eltern-Eintrag im Array. Es gibt genau einen Root: **Home** (`id: "123"`).
 
 **`pages/<id>.json`** — `{"content": [ { type, crDate, chDate, text, ... } ]}`.
 
-Content-Typen (über alle 84 Seiten, 344 Blöcke):
+Content-Typen (über alle Seiten, 5.117 Blöcke):
 
 | Typ | Anzahl | Beschreibung |
 |---|---|---|
-| paragraph | 131 | Fließtext (HTML-Tags wie `<b>`/`<code>` erlaubt, Zeilenumbrüche als `\n`) |
-| hint | 42 | Hinweis-Box |
-| subheader | 57 | Zwischenüberschrift (h3) |
-| code | 90 | Code-Block mit Kopier-Button (`<` als `&lt;` gespeichert) |
-| terminal | 10 | Terminal-/Konsolenbefehle |
-| links | 10 | Linkliste |
-| header | 2 | Hauptüberschrift (h2) |
-| funfact | 2 | Fun-Fact-Box |
+| paragraph | 2.222 | Fließtext (HTML-Tags wie `<b>`/`<code>` erlaubt, Zeilenumbrüche als `\n`) |
+| code | 1.401 | Code-Block mit Kopier-Button (`<` als `&lt;` gespeichert) |
+| subheader | 1.108 | Zwischenüberschrift (h3) |
+| links | 118 | Linkliste |
+| terminal | 110 | Terminal-/Konsolenbefehle |
+| image | 93 | Bild |
+| hint | 46 | Hinweis-Box |
+| header | 12 | Hauptüberschrift (h2) |
+| funfact | 6 | Fun-Fact-Box |
+| cards | 1 | Karten-Ansicht |
 
 **Escaping-Regel** (Blöcke werden per innerHTML gerendert): In `code`/`terminal` muss `<` als
 `&lt;` gespeichert sein (der Kopier-Button wandelt zurück); in `paragraph`/`hint` sind HTML-Tags
@@ -103,55 +114,46 @@ erlaubt, literale `<`/`>` müssen `&lt;`/`&gt;` sein, vorhandene Entities nicht 
 
 ## Backend-Editor (`public/be/`)
 
-Rich-Client zum Pflegen der Referenz, erreichbar unter `/be` (eigenes, nicht umgestelltes CSS-Schema):
+Rich-Client zum Pflegen der Referenz („PHP-Ref Backend"), erreichbar unter `/be`
+(eigenes, nicht umgestelltes CSS-Schema):
 
 - **Seitenbaum bearbeiten:** Seite anlegen (oberhalb/unterhalb/verschachtelt), löschen, verschieben
   (cut & paste), Titel ändern, Sichtbarkeit umschalten.
 - **Inhalte bearbeiten:** Blöcke hinzufügen/bearbeiten/speichern (alle Content-Typen inkl. Bild-Upload).
 - **Persistenz:** über die POST-Endpunkte des Servers; zuletzt geöffnete Seite in `localStorage`.
 
-## Inhaltsübersicht (84 Seiten)
+## Inhaltsübersicht (662 Seiten)
 
-Abgleich mit dem Lehrplan `PHP Developer.pdf` (8 Wochen) — alle Themen abgedeckt:
+Der Baum hat einen Root (**Home [123]**) mit sechs obersten Gruppen — HTML und CSS
+sind unsichtbar (übernommen aus der jsref-Vorgeschichte), der Fokus liegt auf PHP:
 
 ```
 Home [123]
-├── Grundlagen            Quick Start (Installation, php -S, sauberes Projekt), Variablen & Konstanten, Ein- & Ausgabe
-├── Datentypen & Operatoren   Skalare Typen & Typ-Juggling, Strikte Typisierung (strict_types)
-├── Kontrollstrukturen    Schleifen (for/foreach/while/do-while), break/continue/return
-├── Funktionen            Parameter & Rückgabewerte, Arrow Functions & Closures
-├── Arrays & Strings      Neue Funktionen in PHP 8.x, Array-Funktionen, String-Funktionen & Heredoc
-├── Objektorientierung    Design Patterns (Factory/Strategy), SOLID & DI, Sichtbarkeit & Kapselung,
-│                         Vererbung/static/final/Polymorphie, Interfaces/Traits/Namespaces
-├── Formulare & Superglobals  HTTP-Grundlagen, AJAX & fetch, Validierung & Filter (Sanitize), Datei-Uploads
-├── Sessions & Cookies
-├── Datenbanken (PDO)     SQL & MySQL (CRUD, JOINs, Normalisierung), Redis & NoSQL,
-│                         Prepared Statements, Fetch-Modi & Transaktionen
-├── Dateisystem & JSON
-├── Fehlerbehandlung      Exceptions (try/catch)
-├── Sicherheit            XSS & SQL-Injection, Passwörter & Session-Sicherheit, CSRF & Input-Filter
-├── PHP 8.x Neuerungen    Attributes, Match & Named Arguments, Constructor Promotion & Enums,
-│                         Nullsafe/Union Types/Readonly
-├── Composer & PSR-4      Installation & require, PSR-4 Autoloading
-├── Frameworks            Laravel (5 Unterseiten: Routing/Blade, Eloquent/Migrationen/REST-APIs,
-│                         Artisan/Events/Broadcasting, Caching/Queues/Mail, API-Auth & Rate Limiting),
-│                         Symfony, Slim & Co.
-├── Werkzeuge & Umgebung  Testing mit PHPUnit, IDEs (PhpStorm/VS Code), Docker & PHP, CI/CD-Pipelines,
-│                         XAMPP/WAMP/Laragon, PHP CLI & eingebauter Server, php.ini & Debugging (Xdebug)
-Struktur                  Monolith vs. Microservices
-Webanwendungen & APIs     Externe APIs (Guzzle/curl), Frontend mit PHP (Vue/React), Responsive Design (Tailwind/Bootstrap)
-Anhang                    KI im beruflichen Umfeld, Projektplanung, Installation, Webserver-Integration
-                          (mod_php vs. php-fpm), Document-Root/htdocs/VirtualHosts, .htaccess,
-                          Geschichte von PHP, Alternativen zu PHP (Vergleichstabelle), Dateitypen
-                          (JSON/XML/CSV/INI nativ, YAML/Markdown/.env per Paket), Glossar, Ressourcen
+├── HTML [unsichtbar]      (Legacy-Abschnitt der JS-Referenz)
+├── CSS [unsichtbar]       (Legacy-Abschnitt der JS-Referenz)
+├── JS                     ECMA-Script, Geschichte, Alternativen, Stärken/Schwächen, Einbindung,
+│                          Ein-/Ausgabe, Datenstrukturen, Programmablauf, DOM, strukturierte Daten,
+│                          Lokal speichern, Canvas, SVG, Ajax (HTTP), NodeJS, Bibliotheken,
+│                          React, Vue, Design Patterns, Typescript, JSDoc, AI, Automation u. a.
+├── PHP                    Grundlagen, Variablen & Konstanten, Kontrollstrukturen, Datenübertragung,
+│                          Sessions, Dateien importieren, Datenbanken, Composer, Laravel, Dateisystem,
+│                          Redis, Microservices, Fehlerbehandlung, Testing, Sicherheit [unsichtbar],
+│                          Struktur, Cheat-Sheet
+├── Anhang                 Dateitypen, GIT, Browsersteuerung, Glossar, Editoren,
+│                          KI im beruflichen Umfeld, Projektplanung & -umsetzung, Docker, .htaccess
+└── Legal                  Impressum, Datenschutz
 ```
+
+Der PHP-Teil deckt den Lehrplan `PHP Developer.pdf` (8 Wochen) ab — u. a. Grundlagen,
+Kontrollstrukturen, Datenbanken (SQL/PDO), Composer, Laravel, Fehlerbehandlung,
+Testing und Sicherheit.
 
 ## Besonderheiten / Regeln (siehe auch MEMORY.md)
 
-- Reines Datei-basiertes JSON-„CMS“, kein Datenbank-Server; Backups als `public/data.zip`.
+- Reines dateibasiertes JSON-„CMS“, kein Datenbank-Server; Backup als `public/data - Kopie/`.
 - **Glossar-Abgleich:** Neue Begriffe in neuen Artikeln immer prüfen, ob sie im Glossar
   (Anhang → Glossar) stehen — ggf. nachtragen.
 - **Stil:** beschreibende Texte ausführlich, mit `\n`-Zeilen (kurze Zeilen), Aufzählungen, Querverweisen.
 - **Farbschema:** Erd-Töne (Orange/Beige/Rot) in `public/assets/css/`; Editor `public/be/` bewusst nicht umgestellt.
-- `public/data_js` (JS-Original, 623 Dateien) und das React-Experiment `public/react/` wurden entfernt.
-- `.gitignore` schließt `node_modules` aus.
+- `public/data_js` (JS-Original) und das React-Experiment `public/react/` wurden entfernt.
+- `.gitignore` schließt `node_modules` und `.idea` aus.

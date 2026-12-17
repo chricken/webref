@@ -7,6 +7,8 @@ import settings from './settings.js';
 // Components
 import compPages from './components/pages.js';
 
+import clipboard from './components/clipboard.js';
+
 const els = settings.elements;
 
 // FUNKTIONEN
@@ -70,7 +72,7 @@ const renderPages = () => {
 
     console.timeLog('renderPages_' + timerID)
     // Zuletzt geladene Seite anzeigen
-    let activePageID = localStorage.getItem('activePageID');
+    let activePageID = localStorage.getItem('activePageID') || '123';
     if (activePageID) {
         settings.activePageID = activePageID;
         ajax.openSinglePage();
@@ -109,6 +111,7 @@ const loadPages = () => {
 const init = () => {
     domMapping();
     appendEventlisteners();
+    clipboard.init();
     loadPages();
 }
 
